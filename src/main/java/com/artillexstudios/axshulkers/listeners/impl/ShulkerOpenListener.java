@@ -6,6 +6,11 @@ import com.artillexstudios.axshulkers.cache.Shulkerboxes;
 import com.artillexstudios.axshulkers.safety.SafetyManager;
 import com.artillexstudios.axshulkers.utils.MessageUtils;
 import com.artillexstudios.axshulkers.utils.ShulkerUtils;
+import com.sk89q.worldedit.bukkit.BukkitAdapter;
+import com.sk89q.worldguard.WorldGuard;
+import com.sk89q.worldguard.protection.regions.ProtectedRegion;
+import com.sk89q.worldguard.protection.regions.RegionContainer;
+import com.sk89q.worldguard.protection.regions.RegionQuery;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -86,7 +91,7 @@ public class ShulkerOpenListener implements Listener {
     }
 
     private boolean openShulker(@NotNull Player player, ItemStack it) {
-        if (!player.hasPermission("axshulkers.use")) return false;
+        if (!player.hasPermission("staychill.axshulkers.use")) return false;
         if (!ShulkerUtils.isShulker(it)) return false;
         if (it.getAmount() > 1) {
             it.setAmount(1);
@@ -98,6 +103,26 @@ public class ShulkerOpenListener implements Listener {
         if (CONFIG.getStringList("blacklisted-worlds").contains(player.getWorld().getName())) {
             MessageUtils.sendMsgP(player, "errors.blacklisted-world");
             return false;
+        }
+
+        try {
+            WorldGuard wg = WorldGuard.getInstance();
+            RegionContainer container = wg.getPlatform().getRegionContainer();
+            RegionQuery query = container.createQuery();
+            BukkitAdapter.adapt(player.getLocation());
+
+            ProtectedRegion applicableRegion = null;
+
+            java.util.List<String> blacklistedRegions = CONFIG.getStringList("blacklisted-regions");
+
+            for (com.sk89q.worldguard.protection.regions.ProtectedRegion region : query.getApplicableRegions(BukkitAdapter.adapt(player.getLocation()))) {
+                if (blacklistedRegions.contains(region.getId())) {
+
+                    MessageUtils.sendMsgP(player, "errors.blacklisted-region");
+                    return false;
+                }
+            }
+        } catch (NoClassDefFoundError | Exception ignored) {
         }
 
         long openCooldown = CONFIG.getLong("open-cooldown-milliseconds");
