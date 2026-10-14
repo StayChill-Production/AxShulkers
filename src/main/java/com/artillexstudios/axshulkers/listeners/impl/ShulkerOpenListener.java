@@ -91,7 +91,7 @@ public class ShulkerOpenListener implements Listener {
     }
 
     private boolean openShulker(@NotNull Player player, ItemStack it) {
-        if (!player.hasPermission("staychill.axshulkers.use")) return false;
+        if (!player.hasPermission("axshulkers.use")) return false;
         if (!ShulkerUtils.isShulker(it)) return false;
         if (it.getAmount() > 1) {
             it.setAmount(1);
@@ -115,7 +115,7 @@ public class ShulkerOpenListener implements Listener {
 
             java.util.List<String> blacklistedRegions = CONFIG.getStringList("blacklisted-regions");
 
-            for (com.sk89q.worldguard.protection.regions.ProtectedRegion region : query.getApplicableRegions(BukkitAdapter.adapt(player.getLocation()))) {
+            for (ProtectedRegion region : query.getApplicableRegions(BukkitAdapter.adapt(player.getLocation()))) {
                 if (blacklistedRegions.contains(region.getId())) {
 
                     MessageUtils.sendMsgP(player, "errors.blacklisted-region");

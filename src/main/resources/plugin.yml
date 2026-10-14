@@ -16,6 +16,6 @@ permissions:
   axshulkers.clear:
     default: op
   axshulkers.modify:
-    default: true
+    default: op
   axshulkers.use:
-    default: true
+    default: op
